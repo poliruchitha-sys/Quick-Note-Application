@@ -1,0 +1,154 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quick Notes</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 10px;
+            background-color: white;
+            color: black;
+        }
+
+        h1 {
+            font-size: 36px;
+        }
+
+        textarea {
+            width: 210px;
+            height: 60px;
+            padding: 8px;
+            font-size: 15px;
+            resize: both;
+        }
+
+        button {
+            padding: 5px 10px;
+            cursor: pointer;
+        }
+
+        .note {
+            border: 1px solid #ccc;
+            padding: 10px;
+            margin: 10px 0;
+            width: 300px;
+            overflow-wrap: break-word;
+        }
+
+        .delete-btn {
+            margin-top: 8px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Quick Notes</h1>
+
+    <p id="loading">Loading notes...</p>
+
+    <div>
+        <label>New note</label>
+        <textarea
+            id="noteInput"
+            maxlength="500"
+            placeholder="Write a note... (Ctrl + Enter saves)">
+        </textarea>
+    </div>
+
+    <span id="counter">0 / 500</span>
+
+    <button onclick="saveNote()">Save note</button>
+
+    <div id="notesList"></div>
+
+    <script>
+
+        const noteInput = document.getElementById("noteInput");
+        const counter = document.getElementById("counter");
+        const notesList = document.getElementById("notesList");
+
+        let notes = JSON.parse(localStorage.getItem("quickNotes")) || [];
+
+        // Character counter
+        noteInput.addEventListener("input", function() {
+            counter.textContent = noteInput.value.length + " / 500";
+        });
+
+        // Display saved notes
+        function displayNotes() {
+
+            notesList.innerHTML = "";
+
+            notes.forEach(function(note, index) {
+
+                const div = document.createElement("div");
+                div.className = "note";
+
+                const p = document.createElement("p");
+                p.textContent = note;
+
+                const deleteButton = document.createElement("button");
+                deleteButton.textContent = "Delete";
+                deleteButton.className = "delete-btn";
+
+                deleteButton.onclick = function() {
+                    notes.splice(index, 1);
+                    localStorage.setItem(
+                        "quickNotes",
+                        JSON.stringify(notes)
+                    );
+                    displayNotes();
+                };
+
+                div.appendChild(p);
+                div.appendChild(deleteButton);
+
+                notesList.appendChild(div);
+            });
+        }
+
+        // Save note
+        function saveNote() {
+
+            const note = noteInput.value.trim();
+
+            if (note === "") {
+                alert("Please enter a note!");
+                return;
+            }
+
+            notes.push(note);
+
+            localStorage.setItem(
+                "quickNotes",
+                JSON.stringify(notes)
+            );
+
+            noteInput.value = "";
+            counter.textContent = "0 / 500";
+
+            displayNotes();
+        }
+
+        // Ctrl + Enter shortcut
+        noteInput.addEventListener("keydown", function(event) {
+            if (event.ctrlKey && event.key === "Enter") {
+                saveNote();
+            }
+        });
+
+        // Load notes
+        window.onload = function() {
+            document.getElementById("loading").style.display = "none";
+            displayNotes();
+        };
+
+    </script>
+
+</body>
+</html>
